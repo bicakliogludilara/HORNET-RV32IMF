@@ -28,7 +28,7 @@ int main(void)
 {
     uint32_t t0, t1;
 
-    printf("%s on HORNET\n", CRYPTO_ALGNAME);
+    printf("%s on HORNET, randomness: %s\n", CRYPTO_ALGNAME, RNG_NAME);
 
     /* Alice: generate a key pair */
     t0 = hornet_cycles();

@@ -3,10 +3,13 @@
 #   make sim                         ML-KEM-512 demo in simulation
 #   make sim KYBER_K=3               ML-KEM-768 (KYBER_K=4: ML-KEM-1024)
 #   make kat KYBER_K=2               known-answer test against the reference vectors
+#   make sim RNG=trng                randomness from the hardware TRNG (default: prng,
+#                                    a fixed-seed generator that is NOT secure)
 
 KYBER_K ?= 2
 MODE    ?= demo
 KAT_ITERATIONS ?= 10
+RNG     ?= prng
 
 KYBER_SRCS = cbd.c fips202.c indcpa.c kem.c ntt.c poly.c polyvec.c reduce.c \
              symmetric-shake.c verify.c
@@ -17,8 +20,9 @@ CFLAGS += -DKAT_ITERATIONS=$(KAT_ITERATIONS)
 OUT    ?= build/kat-k$(KYBER_K)
 SIM_ARGS ?= +timeout=2000000000
 else
-SRCS    = $(KYBER_SRCS) main.c randombytes_prng.c
-OUT    ?= build/k$(KYBER_K)
+SRCS    = $(KYBER_SRCS) main.c randombytes_$(RNG).c
+CFLAGS += -DRNG_NAME=\"$(RNG)\"
+OUT    ?= build/$(RNG)-k$(KYBER_K)
 endif
 
 CFLAGS  += -DKYBER_K=$(KYBER_K)
