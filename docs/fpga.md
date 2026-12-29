@@ -101,6 +101,18 @@ The program must be built with the same `IMEM_SIZE`/`DMEM_SIZE` as the
 bitstream and must fit below the bootloader's areas; `make fpga-build
 BOOTLOADER=1` reports an overlap.
 
+## Vivado on Windows, repository in WSL
+
+When the repository and the RISC-V tools are in WSL and Vivado is installed
+on Windows, `scripts/fpga_win_build.sh <program> /mnt/c/<folder> [make
+variables]` builds the program, copies `rtl/`, `fpga/` and the images to the
+Windows folder and runs Vivado there through WSL's Windows interop
+(`BOARD=`, `ISA=`, `VIVADO_WIN=` as environment variables). On Windows,
+`py <folder>\fpga_run_win.py <bitstream>` (Python with pyserial) programs the
+board and logs its UART output: WSL does not see the board's USB serial port.
+Only the program-in-block-RAM flow is supported, not the bootloader.
+`sw/examples/mlkem/README.md` has an example.
+
 ## HORNET as a Vivado IP
 
 ```bash
