@@ -14,6 +14,7 @@ software environment.
 | **`uart-fpu-fpga/`** | Receives floats over UART (interrupts), returns add/sub/mul/div/sqrt | `fpu_test.py` on the host |
 | **`IDS-MLP-uart-fpga/`** | Folded MLP for intrusion detection (NSL-KDD), 300 KB of weights | `make check` (simulation), `compare_all.py` (board) |
 | **`mlkem/`** | ML-KEM-512/768/1024 (Kyber reference code), randomness from a PRNG or the TRNG | `make sim` (shared secrets match), `make kat` (reference vectors) |
+| **`trng_dump/`** | Raw TRNG bits over the UART for the NIST SP 800-90B entropy assessment | `make sim-check`, `scripts/trng_collect.py` (board) |
 | **`axi_gpio/`** | Counts on LEDs through a Xilinx AXI GPIO on the external AXI4-Lite port | `make fpga-bd` in the repository root |
 
 The self-checking SoC tests (interrupts, AXI faults, FPU flags, `fence.i`) are
@@ -48,6 +49,7 @@ examples/
 ├── IDS-MLP-uart-fpga/      # Neural Network Inference test
 │   └── test/               # datasets, labels, host and simulation scripts
 ├── mlkem/                  # ML-KEM key exchange, known-answer test
+├── trng_dump/              # raw TRNG bits for entropy measurement
 └── uart-fpu-fpga/          # Python-driven FPU mathematical accuracy test
 ```
 

@@ -110,8 +110,10 @@ Windows folder and runs Vivado there through WSL's Windows interop
 (`BOARD=`, `ISA=`, `VIVADO_WIN=` as environment variables). On Windows,
 `py <folder>\fpga_run_win.py <bitstream>` (Python with pyserial) programs the
 board and logs its UART output: WSL does not see the board's USB serial port.
-Only the program-in-block-RAM flow is supported, not the bootloader.
-`sw/examples/mlkem/README.md` has an example.
+With `BOOTLOADER=1` the bitstream also holds the UART bootloader, and
+`fpga_run_win.py --elf <prog.elf>` loads a program through it after
+programming (or, with `--no-program`, after CPU_RESET).
+`sw/examples/mlkem/README.md` has examples.
 
 ## HORNET as a Vivado IP
 

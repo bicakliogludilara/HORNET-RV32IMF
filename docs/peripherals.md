@@ -103,7 +103,9 @@ conditions 512 raw bits with SHAKE256 into a 256-bit seed and stops when a
 health test fails. Verilator cannot simulate ring oscillators, so in
 simulation the source is a behavioural model (`$urandom`); `+trng_stuck`
 turns it into a stuck-at-1 source to exercise the health tests. The driver is
-`sw/drivers/trng.h`, the SoC test `sw/tests/trng`.
+`sw/drivers/trng.h`, the SoC test `sw/tests/trng`. `sw/examples/trng_dump`
+sends raw bits to the host for the entropy measurement with the NIST SP
+800-90B tools.
 
 ## External AXI4-Lite port (`0x4000_0000`–`0x7FFF_FFFF`)
 

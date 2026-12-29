@@ -105,3 +105,27 @@ py C:\hornet-fpga\fpga_run_win.py C:\hornet-fpga\out\nexys4ddr-mlkem\hornet_nexy
 `fpga_run_win.py` opens the board's serial port, programs the bitstream over
 JTAG and prints the output until the shared-secret line. Set `BOARD=nexysvideo`
 for the Nexys Video, and `--board nexysvideo` when programming it.
+
+Every program in the block RAMs needs its own bitstream (about 10 minutes).
+With `BOOTLOADER=1` the bitstream also holds the UART bootloader; other
+programs are then loaded in seconds:
+
+```bash
+# in WSL: one bitstream with the bootloader (and ML-KEM-512 as the program it starts by default)
+BOOTLOADER=1 scripts/fpga_win_build.sh sw/examples/mlkem /mnt/c/hornet-fpga RNG=trng KYBER_K=2
+# other programs, e.g. ML-KEM-768 and the known-answer test
+make -C sw/examples/mlkem KYBER_K=3 RNG=trng OUT=build/k3 && cp sw/examples/mlkem/build/k3/mlkem.elf /mnt/c/hornet-fpga/mlkem768.elf
+make -C sw/examples/mlkem MODE=kat KYBER_K=2 OUT=build/kat2 && cp sw/examples/mlkem/build/kat2/mlkem.elf /mnt/c/hornet-fpga/kat512.elf
+```
+
+```bash
+# on Windows, in C:\hornet-fpga: program the board and load the ELF through the bootloader
+py fpga_run_win.py out\nexys4ddr-mlkem-boot\hornet_nexys4ddr.bit --elf mlkem768.elf
+py fpga_run_win.py x --no-program --elf kat512.elf --until "KAT done" --log kat512.log
+```
+
+With `--no-program` press CPU_RESET on the board when asked. `kat_check.py`
+then compares `kat512.log` with the reference vectors as in simulation
+(`python3 kat_check.py /mnt/c/hornet-fpga/kat512.log ~/kyber/tvecs512` in WSL).
+The programs must fit below the bootloader (60 KB of IMEM); the bootloader
+refuses anything above.
