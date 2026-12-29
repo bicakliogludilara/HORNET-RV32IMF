@@ -191,17 +191,17 @@ obi_axil_bridge AXI_BRIDGE
      .m_axi_rvalid(rvalid),
      .m_axi_rready(rready));
 
-//slaves: 0 timer, 1 UART, 2 GPIO, 3 external, 4 system control
-wire [159:0] x_awaddr, x_wdata, x_araddr, x_rdata;
-wire [14:0]  x_awprot, x_arprot;
-wire [19:0]  x_wstrb;
-wire [9:0]   x_bresp, x_rresp;
-wire [4:0]   x_awvalid, x_awready, x_wvalid, x_wready, x_bvalid, x_bready;
-wire [4:0]   x_arvalid, x_arready, x_rvalid, x_rready;
+//slaves: 0 timer, 1 UART, 2 GPIO, 3 external, 4 system control, 5 TRNG
+wire [191:0] x_awaddr, x_wdata, x_araddr, x_rdata;
+wire [17:0]  x_awprot, x_arprot;
+wire [23:0]  x_wstrb;
+wire [11:0]  x_bresp, x_rresp;
+wire [5:0]   x_awvalid, x_awready, x_wvalid, x_wready, x_bvalid, x_bready;
+wire [5:0]   x_arvalid, x_arready, x_rvalid, x_rready;
 
-axil_xbar #(.N(5),
-            .BASE({32'h2003_0000, 32'h4000_0000, 32'h2002_0000, 32'h2001_0000, 32'h2000_0000}),
-            .MASK({32'hFFFF_0000, 32'hC000_0000, 32'hFFFF_0000, 32'hFFFF_0000, 32'hFFFF_0000})) AXI_XBAR
+axil_xbar #(.N(6),
+            .BASE({32'h2005_0000, 32'h2003_0000, 32'h4000_0000, 32'h2002_0000, 32'h2001_0000, 32'h2000_0000}),
+            .MASK({32'hFFFF_0000, 32'hFFFF_0000, 32'hC000_0000, 32'hFFFF_0000, 32'hFFFF_0000, 32'hFFFF_0000})) AXI_XBAR
     (.clk_i(clk_i),
      .rst_ni(rst_ni),
      .s_awaddr(awaddr),
@@ -358,5 +358,26 @@ axil_sysctl #(.CLK_FREQ(CLK_FREQ)) SYSCTL
      .s_rready(x_rready[4]),
      .exit_o(),
      .exit_code_o());
+
+axil_trng TRNG
+    (.clk_i(clk_i),
+     .rst_ni(rst_ni),
+     .s_awaddr(x_awaddr[191:160]),
+     .s_awvalid(x_awvalid[5]),
+     .s_awready(x_awready[5]),
+     .s_wdata(x_wdata[191:160]),
+     .s_wstrb(x_wstrb[23:20]),
+     .s_wvalid(x_wvalid[5]),
+     .s_wready(x_wready[5]),
+     .s_bresp(x_bresp[11:10]),
+     .s_bvalid(x_bvalid[5]),
+     .s_bready(x_bready[5]),
+     .s_araddr(x_araddr[191:160]),
+     .s_arvalid(x_arvalid[5]),
+     .s_arready(x_arready[5]),
+     .s_rdata(x_rdata[191:160]),
+     .s_rresp(x_rresp[11:10]),
+     .s_rvalid(x_rvalid[5]),
+     .s_rready(x_rready[5]));
 
 endmodule

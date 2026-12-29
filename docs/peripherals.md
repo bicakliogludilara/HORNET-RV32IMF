@@ -80,6 +80,31 @@ is not zero; the handler clears the bits it served by writing 1 to them.
 `exit()` in the C library writes EXIT, so a program that returns from
 `main` ends the SoC simulation with its return value.
 
+## TRNG (`0x2005_0000`, `axil_trng.v`)
+
+True random number generator. The entropy source is eight free-running ring
+oscillators (five LUT inverters each, kept by `DONT_TOUCH`); their XOR is
+synchronised and sampled every 64 clock cycles, so that the phase jitter of
+the oscillators accumulates between samples. Two online health tests after
+NIST SP 800-90B (section 4.4) watch every sample: the repetition count test
+(41 identical bits in a row) and the adaptive proportion test (710 or more
+equal bits in a window of 1024). Their cutoffs assume 0.5 bit of min-entropy
+per sample and should be recomputed from the entropy measured on the board.
+
+| Offset | Register | Access | Description |
+|---|---|---|---|
+| `0x00` | DATA | R | 32 raw random bits; reading takes the word |
+| `0x04` | STATUS | R | 0: VALID, 1: RCT_FAIL, 2: APT_FAIL (failures are sticky) |
+| | | W | writing 1 to bit 1 or 2 clears it |
+| `0x08` | CTRL | RW | 0: EN, run the oscillators (reset 0) |
+
+Raw bits are not meant to be used as keys directly: `sw/examples/mlkem/randombytes_trng.c`
+conditions 512 raw bits with SHAKE256 into a 256-bit seed and stops when a
+health test fails. Verilator cannot simulate ring oscillators, so in
+simulation the source is a behavioural model (`$urandom`); `+trng_stuck`
+turns it into a stuck-at-1 source to exercise the health tests. The driver is
+`sw/drivers/trng.h`, the SoC test `sw/tests/trng`.
+
 ## External AXI4-Lite port (`0x4000_0000`–`0x7FFF_FFFF`)
 
 The `m_axi_*` ports of `hornet_soc` form an AXI4-Lite master with one

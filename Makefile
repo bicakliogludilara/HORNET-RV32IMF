@@ -42,7 +42,7 @@ FPU_SRCS  = rtl/fpu/fpu_top.v rtl/fpu/fpu_fma.v rtl/fpu/fpu_divsqrt.v rtl/fpu/fp
             rtl/fpu/fpu_classifier.v
 SOC_SRCS  = rtl/soc/hornet_soc.v rtl/soc/imem.v rtl/soc/dmem.v rtl/soc/data_router.v rtl/soc/obi_axil_bridge.v \
             rtl/soc/axil_xbar.v rtl/soc/axil_timer.v rtl/soc/axil_uart.v rtl/soc/axil_gpio.v rtl/soc/sync_fifo.v \
-            rtl/soc/axil_sysctl.v
+            rtl/soc/axil_sysctl.v rtl/soc/axil_trng.v
 RTL_SRCS  = $(CORE_SRCS) $(FPU_SRCS)
 RTL_INC   = -Irtl/core -Irtl/fpu
 
